@@ -9,6 +9,7 @@ import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.*;
+import com.vaadin.flow.component.page.Push;
 import com.vaadin.flow.component.textfield.EmailField;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
@@ -25,7 +26,6 @@ import vaadin.demo.presenter.UserPresenter;
 import vaadin.demo.presenter.UserView;
 import vaadin.demo.view.components.PostComponent;
 
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @Route(value = "profile", layout = MainLayout.class)
@@ -115,6 +115,7 @@ public class ProfileView extends VerticalLayout implements UserView, HasUrlParam
         binder.forField(birthDate).bind(User::getBirthDate, User::setBirthDate);
 
         saveButton.setIcon(VaadinIcon.CHECK.create());
+        saveButton.addClassName("smooth-transition"); // Добавлен класс плавности
         saveButton.addClickListener(e -> {
             String first = firstName.getValue();
             String last = lastName.getValue();
@@ -288,6 +289,7 @@ public class ProfileView extends VerticalLayout implements UserView, HasUrlParam
             }
         });
         publish.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        publish.addClassName("smooth-transition"); // Добавлен класс плавности
         publish.getStyle()
                 .set("background", "linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)")
                 .set("color", "white")
@@ -312,6 +314,8 @@ public class ProfileView extends VerticalLayout implements UserView, HasUrlParam
     }
 
     @Override public void showUsers(List<User> users) {}
+
+
 
     @Override
     public void showError(String message) {
