@@ -8,6 +8,7 @@ import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.*;
+import com.vaadin.flow.component.page.Push;
 import com.vaadin.flow.component.tabs.Tab;
 import com.vaadin.flow.component.tabs.Tabs;
 import com.vaadin.flow.component.textfield.TextArea;
@@ -86,6 +87,7 @@ public class FeedView extends VerticalLayout implements PostFeedView {
         );
 
         publish.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        publish.addClassName("smooth-transition"); // Плавный переход
         publish.getStyle()
                 .set("background", "linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)")
                 .set("color", "white")
@@ -149,20 +151,57 @@ public class FeedView extends VerticalLayout implements PostFeedView {
         return wrapper;
     }
 
+    /**
+     * Рендеринг ленты постов
+     *
+     * ОПТИМИЗИРОВАНО: Вместо полной перезагрузки используем refreshSinglePost()
+     * для обновления только нужного поста
+     */
     @Override
     public void renderFeed(List<Posts> posts) {
         postCards.clear();
         feedContainer.removeAll();
         posts.forEach(post -> {
-            PostComponent card = new PostComponent(post, currentUser, presenter, () -> presenter.loadFeed(currentSort));
+            // Вместо presenter.loadFeed() вызываем refreshSinglePost(postId)
+            PostComponent card = new PostComponent(
+                    post,
+                    currentUser,
+                    presenter,
+                    () -> refreshSinglePost(post.getId())
+            );
             postCards.put(post.getId(), card);
             feedContainer.add(card);
         });
     }
 
+    /**
+     * Полная перезагрузка ленты (используется при сортировке)
+     */
     @Override
     public void refreshPost(Posts post) {
         presenter.loadFeed(currentSort);
+    }
+
+
+    private void refreshSinglePost(Long postId) {
+
+        presenter.getPostById(postId).ifPresent(updatedPost -> {
+            PostComponent newCard = new PostComponent(
+                    updatedPost,
+                    currentUser,
+                    presenter,
+                    () -> refreshSinglePost(postId)
+            );
+
+            PostComponent oldCard = postCards.get(postId);
+
+            if (oldCard != null) {
+                int index = feedContainer.indexOf(oldCard);
+                feedContainer.remove(oldCard);
+                feedContainer.addComponentAtIndex(index, newCard);
+                postCards.put(postId, newCard);
+            }
+        });
     }
 
     @Override
